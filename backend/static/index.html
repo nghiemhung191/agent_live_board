@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Codex Session Dashboard</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; }
+      header { padding: 12px 16px; background: #0f172a; color: #e2e8f0; }
+      main { padding: 16px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 8px; vertical-align: top; }
+      thead th { position: sticky; top: 0; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+      tbody tr:nth-child(odd) { background: #f8fafc; }
+      .muted { color: #64748b; font-size: 12px; }
+      .wrap { white-space: pre-wrap; word-wrap: break-word; }
+      .controls { display:flex; gap:12px; align-items:center; margin-bottom: 12px; }
+      input, select { padding:6px 8px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Codex Session Dashboard</strong>
+    </header>
+    <main>
+      <div class="controls">
+        <label>Date: <input id="date" type="date" /></label>
+        <button id="refresh">Refresh</button>
+        <label class="muted">Auto-refresh <input id="autorefresh" type="checkbox" checked /></label>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 25%">session_id</th>
+            <th style="width: 15%">flow_id</th>
+            <th>current text</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="muted" id="status"></div>
+    </main>
+    <script>
+      const rowsEl = document.getElementById('rows');
+      const statusEl = document.getElementById('status');
+      const dateEl = document.getElementById('date');
+      const refreshBtn = document.getElementById('refresh');
+      const autoEl = document.getElementById('autorefresh');
+
+      async function load() {
+        const params = new URLSearchParams();
+        if (dateEl.value) params.set('date', dateEl.value);
+        const url = '/api/current' + (params.toString() ? ('?' + params.toString()) : '');
+        const t0 = performance.now();
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+          render(data);
+          const dt = (performance.now() - t0).toFixed(1);
+          statusEl.textContent = `Loaded ${data.length} rows in ${dt}ms`;
+        } catch (e) {
+          statusEl.textContent = 'Error: ' + e;
+        }
+      }
+
+      function render(items) {
+        rowsEl.innerHTML = '';
+        for (const it of items) {
+          const tr = document.createElement('tr');
+          const td1 = document.createElement('td');
+          const td2 = document.createElement('td');
+          const td3 = document.createElement('td');
+          td1.textContent = it.session_id;
+          td2.textContent = it.flow_id;
+          td3.innerHTML = `<div class="wrap">${escapeHtml(it.text)}</div>`;
+          tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+          rowsEl.appendChild(tr);
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      refreshBtn.addEventListener('click', load);
+      let timer = null;
+      function schedule() {
+        if (timer) clearInterval(timer);
+        if (autoEl.checked) timer = setInterval(load, 5000);
+      }
+      autoEl.addEventListener('change', schedule);
+
+      // Initialize date control to today (local)
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth()+1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      dateEl.value = `${yyyy}-${mm}-${dd}`;
+
+      load();
+      schedule();
+    </script>
+  </body>
+  </html>
+

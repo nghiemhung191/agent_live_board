@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "types": ["node", "@playwright/test"],
+    "allowJs": true
+  },
+  "include": ["src", "tests", "playwright.config.ts"]
+}

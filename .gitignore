@@ -1,0 +1,38 @@
+# OS
+.DS_Store
+
+# IDEs/editors
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.venv/
+venv/
+env/
+
+# Node/Frontend
+node_modules/
+.pnpm-store/
+dist/
+build/
+coverage/
+
+# Env/config
+.env
+.env.*
+
+# Logs
+*.log
+logs/
+
+# Cache
+.cache/

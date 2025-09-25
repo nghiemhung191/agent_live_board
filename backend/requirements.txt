@@ -1,0 +1,5 @@
+fastapi>=0.110
+uvicorn[standard]>=0.30
+orjson>=3.10
+pydantic>=2
+

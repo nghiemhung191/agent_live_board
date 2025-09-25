@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    container_name: multi-agent-dashboard
+    ports:
+      - "8001:8000"
+    environment:
+      - CODEX_LOG_DIR=/root/.codex/sessions
+      - CODEX_TRUST_LEVEL=trusted
+      - CODEX_SSE_DIR=/live_codex
+    volumes:
+      - ${CODEX_HOST_DIR:-${HOME}/.codex}:/root/.codex:ro
+      - /Users/m2/quantum-trading-system/agent-executors/stream_watch/output/codex:/live_codex:ro
+    restart: unless-stopped
